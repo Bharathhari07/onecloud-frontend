@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 export default function Navbar() {
   return (
     <header className="site-header">
@@ -18,9 +20,8 @@ export default function Navbar() {
         </nav>
 
         <div className="header-actions">
-          {/* these will become real react-router-dom <Link> routes in a later task once routing is set up */}
-          <a href="/login" className="btn btn-text">Login</a>
-          <a href="/register" className="btn btn-solid">Register</a>
+          <Link to="/login" className="btn btn-text">Login</Link>
+          <Link to="/register" className="btn btn-solid">Register</Link>
         </div>
 
       </div>

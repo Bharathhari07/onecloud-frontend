@@ -1,53 +1,58 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import type { Department, EmployeeStatus, Employee } from "../../types/employee";
 import { deptColors } from "../../constants/departments";
+import { loadEmployees } from "../../utils/employeeStorage";
 import EmployeeCard from "./EmployeeCard";
-import EmployeeFilters from "./EmployeeFilters";
+import EmployeeFilters, { type SortValue } from "./EmployeeFilters";
 import "./employee-directory.css";
 
-// same 10 sample employees used across the rest of this project, for
-// consistency - stored in state since Task 4 (search + filter) reads
-// and derives from this same state
-const initialEmployees: Employee[] = [
-  { id: "101", name: "Ananya Sharma", department: "HR", designation: "HR Manager", email: "ananya.sharma@atlashr.com", status: "Active" },
-  { id: "102", name: "Rahul Mehta", department: "Development", designation: "Frontend Developer", email: "rahul.mehta@atlashr.com", status: "Active" },
-  { id: "103", name: "Priya Nair", department: "Finance", designation: "Accountant", email: "priya.nair@atlashr.com", status: "Active" },
-  { id: "104", name: "Vikram Singh", department: "CRM", designation: "Sales Executive", email: "vikram.singh@atlashr.com", status: "Inactive" },
-  { id: "105", name: "Neha Kapoor", department: "HR", designation: "Recruiter", email: "neha.kapoor@atlashr.com", status: "Active" },
-  { id: "106", name: "Arjun Reddy", department: "Development", designation: "Backend Developer", email: "arjun.reddy@atlashr.com", status: "Active" },
-  { id: "107", name: "Sanya Iyer", department: "Finance", designation: "Finance Analyst", email: "sanya.iyer@atlashr.com", status: "Inactive" },
-  { id: "108", name: "Karthik Rao", department: "CRM", designation: "Account Manager", email: "karthik.rao@atlashr.com", status: "Active" },
-  { id: "109", name: "Divya Menon", department: "HR", designation: "HR Executive", email: "divya.menon@atlashr.com", status: "Active" },
-  { id: "110", name: "Rohan Gupta", department: "Development", designation: "QA Engineer", email: "rohan.gupta@atlashr.com", status: "Active" },
-];
-
-// department options for the filter dropdown, pulled from the same
-// deptColors map EmployeeCard already uses - one source of truth instead
-// of a second hardcoded list
 const allDepartments = Object.keys(deptColors) as Department[];
 
 export default function EmployeeDirectory() {
-  const [employees] = useState<Employee[]>(initialEmployees);
+  const [employees] = useState<Employee[]>(loadEmployees);
+  const navigate = useNavigate();
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [departmentFilter, setDepartmentFilter] = useState<Department | "All">("All");
-  const [statusFilter, setStatusFilter] = useState<EmployeeStatus | "All">("All");
+  const [departmentFilter, setDepartmentFilter] = useState<Department | "all">("all");
+  const [designationFilter, setDesignationFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState<EmployeeStatus | "all">("all");
+  const [sortValue, setSortValue] = useState<SortValue>("default");
 
-  const filteredEmployees = employees.filter((employee) => {
-    const matchesSearch = employee.name
-      .toLowerCase()
-      .includes(searchTerm.trim().toLowerCase());
-    const matchesDepartment =
-      departmentFilter === "All" || employee.department === departmentFilter;
-    const matchesStatus = statusFilter === "All" || employee.status === statusFilter;
+  // every distinct designation actually present in the data, alphabetical -
+  // built dynamically so it never falls out of sync with the real list,
+  // matching the old directory.js's populateDesignationFilter()
+  const designations = Array.from(new Set(employees.map((e) => e.designation))).sort();
 
-    return matchesSearch && matchesDepartment && matchesStatus;
+  let filteredEmployees = employees.filter((employee) => {
+    const query = searchTerm.trim().toLowerCase();
+    const matchesSearch =
+      employee.name.toLowerCase().includes(query) || employee.id.includes(query);
+
+    const matchesDepartment = departmentFilter === "all" || employee.department === departmentFilter;
+    const matchesDesignation = designationFilter === "all" || employee.designation === designationFilter;
+    const matchesStatus = statusFilter === "all" || employee.status === statusFilter;
+
+    return matchesSearch && matchesDepartment && matchesDesignation && matchesStatus;
   });
+
+  // sort a COPY of the filtered list - never mutate the filtered array in place
+  if (sortValue === "name-asc") {
+    filteredEmployees = [...filteredEmployees].sort((a, b) => a.name.localeCompare(b.name));
+  } else if (sortValue === "name-desc") {
+    filteredEmployees = [...filteredEmployees].sort((a, b) => b.name.localeCompare(a.name));
+  } else if (sortValue === "id-asc") {
+    filteredEmployees = [...filteredEmployees].sort((a, b) => Number(a.id) - Number(b.id));
+  } else if (sortValue === "id-desc") {
+    filteredEmployees = [...filteredEmployees].sort((a, b) => Number(b.id) - Number(a.id));
+  }
 
   const handleReset = () => {
     setSearchTerm("");
-    setDepartmentFilter("All");
-    setStatusFilter("All");
+    setDepartmentFilter("all");
+    setDesignationFilter("all");
+    setStatusFilter("all");
+    setSortValue("default");
   };
 
   return (
@@ -57,18 +62,34 @@ export default function EmployeeDirectory() {
         onSearchChange={setSearchTerm}
         departmentFilter={departmentFilter}
         onDepartmentChange={setDepartmentFilter}
+        designationFilter={designationFilter}
+        onDesignationChange={setDesignationFilter}
+        designations={designations}
         statusFilter={statusFilter}
         onStatusChange={setStatusFilter}
+        sortValue={sortValue}
+        onSortChange={setSortValue}
         departments={allDepartments}
         onReset={handleReset}
       />
+
+      {/* result count - matches directory.js's "N employee(s) found" text exactly */}
+      <p style={{ fontSize: "13px", color: "#5b6472", marginBottom: "18px" }}>
+        {filteredEmployees.length === 0
+          ? ""
+          : `${filteredEmployees.length} ${filteredEmployees.length === 1 ? "employee" : "employees"} found`}
+      </p>
 
       {filteredEmployees.length === 0 ? (
         <p className="no-results">No employees found.</p>
       ) : (
         <div className="directory-grid">
           {filteredEmployees.map((employee) => (
-            <EmployeeCard key={employee.id} employee={employee} />
+            <EmployeeCard
+              key={employee.id}
+              employee={employee}
+              onSelect={(emp) => navigate(`/employees/${emp.id}`)}
+            />
           ))}
         </div>
       )}

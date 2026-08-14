@@ -16,9 +16,15 @@ export type Department = "HR" | "CRM" | "Finance" | "Development";
 export type EmployeeStatus = "Active" | "Inactive";
 
 // the core employee model - matches the shape specified in the task brief,
-// extended with status (needed for the Directory). this is the type reused
+// extended with status (Task 3) and now phone + joiningDate (Task 6) so the
+// Employee Details view has real data to show. this is the type reused
 // everywhere an employee needs to be displayed (directory, table, employee
-// details, etc.) in later tasks
+// details, etc.)
+//
+// phone/joiningDate are optional: the Directory's sample data always
+// provides them, but Task 5's CRUD form doesn't collect them yet (that
+// wasn't part of that task's brief), so employees created there won't have
+// them - EmployeeProfile.tsx falls back to "Not provided" for either field
 export type Employee = {
   id: string;
   name: string;
@@ -26,4 +32,6 @@ export type Employee = {
   department: Department;
   designation: string;
   status: EmployeeStatus;
+  phone?: string;
+  joiningDate?: string; // ISO format, e.g. "2022-03-14"
 };

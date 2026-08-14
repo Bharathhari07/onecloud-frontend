@@ -1,4 +1,4 @@
-import EmployeeForm from "../components/employee/EmployeeForm";
+import EmployeeRegistrationForm from "../components/employee/EmployeeRegistrationForm";
 import "../components/employee/employee-form.css";
 
 export default function Register() {
@@ -16,7 +16,7 @@ export default function Register() {
           <a href="/login" className="page-nav-link">Already registered? Login</a>
         </div>
 
-        <EmployeeForm />
+        <EmployeeRegistrationForm />
 
       </div>
     </main>

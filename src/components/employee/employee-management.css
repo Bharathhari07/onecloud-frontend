@@ -1,0 +1,240 @@
+/* =========================================
+   Employee Management page
+   temporary plain CSS - will be replaced with Tailwind utilities in a later task
+========================================= */
+
+.page-content {
+  padding: 28px 30px 50px;
+}
+
+/* Form card --------------------------------------- */
+
+.form-card {
+  background: #fff;
+  border: 1px solid #e2e5ea;
+  border-radius: 10px;
+  padding: 26px 28px;
+  margin-bottom: 28px;
+}
+
+.form-card h2 {
+  font-size: 16px;
+  color: #0b2a4a;
+  margin-bottom: 18px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.form-field-wide {
+  grid-column: 1 / -1;
+}
+
+.form-field-wide .email-input-group {
+  max-width: 460px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 6px;
+}
+
+.form-field input,
+.form-field select {
+  padding: 10px 12px;
+  font-size: 14px;
+  border: 1.5px solid #e2e5ea;
+  border-radius: 6px;
+  font-family: inherit;
+}
+
+.form-field input:focus,
+.form-field select:focus {
+  outline: none;
+  border-color: #1a56db;
+  box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.1);
+}
+
+.field-error {
+  font-size: 12px;
+  color: #d92d20;
+  margin-top: 5px;
+}
+
+.form-field input.invalid {
+  border-color: #d92d20;
+}
+
+.email-input-group {
+  display: flex;
+}
+
+.email-input-group input {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  border-right: none;
+}
+
+.email-input-group .email-domain {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  font-size: 13.5px;
+  color: #5b6472;
+  background: #f4f6f9;
+  border: 1.5px solid #e2e5ea;
+  border-left: none;
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  padding: 11px 26px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 7px;
+  border: none;
+  background: #1a56db;
+  color: #fff;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: #1445b0;
+}
+
+/* Table card --------------------------------------- */
+
+.table-card {
+  background: #fff;
+  border: 1px solid #e2e5ea;
+  border-radius: 10px;
+  padding: 24px 28px;
+  overflow-x: auto;
+}
+
+.table-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.table-header-row h2 {
+  font-size: 16px;
+  color: #0b2a4a;
+  margin-bottom: 0;
+}
+
+.total-badge {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a56db;
+  background: #e8f0fe;
+  padding: 6px 14px;
+  border-radius: 20px;
+}
+
+.employee-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.employee-table th {
+  text-align: left;
+  padding: 10px 12px;
+  background: #f4f6f9;
+  color: #5b6472;
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 1px solid #e2e5ea;
+}
+
+.employee-table td {
+  padding: 12px;
+  border-bottom: 1px solid #e2e5ea;
+  color: #1f2937;
+}
+
+.employee-table tbody tr:hover {
+  background: #fafbfc;
+}
+
+.empty-row td {
+  text-align: center;
+  color: #5b6472;
+  padding: 26px 12px;
+}
+
+/* Edit / Delete buttons in the Actions column --------------------------------------- */
+
+.actions-cell {
+  display: flex;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.btn-edit,
+.btn-delete {
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border-radius: 5px;
+  border: 1px solid #e2e5ea;
+  cursor: pointer;
+  font-family: inherit;
+  background: #fff;
+}
+
+.btn-edit {
+  color: #1a56db;
+  border-color: #c7d7f7;
+}
+
+.btn-edit:hover {
+  background: #eef4ff;
+}
+
+.btn-delete {
+  color: #d92d20;
+  border-color: #f6cfcb;
+}
+
+.btn-delete:hover {
+  background: #fdeceb;
+}
+
+/* Responsive --------------------------------------- */
+
+@media (max-width: 820px) {
+  .form-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-card,
+  .table-card {
+    padding: 20px;
+  }
+}

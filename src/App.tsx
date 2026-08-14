@@ -1,7 +1,7 @@
-import Employees from "./pages/employee/Employees";
+import AppRoutes from "./routes/AppRoutes";
 
 function App() {
-  return <Employees />;
+  return <AppRoutes />;
 }
 
 export default App;

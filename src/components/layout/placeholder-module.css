@@ -1,0 +1,76 @@
+/* =========================================
+   Placeholder Module (Payroll / CRM / Finance / Reports / Settings)
+   ported from the old project's dashboard.css .placeholder-box
+========================================= */
+
+.placeholder-box {
+  background: #fff;
+  border: 1px solid #e2e5ea;
+  border-top: 4px solid;
+  border-radius: 10px;
+  padding: 60px 40px;
+  text-align: center;
+  max-width: 540px;
+  margin: 40px auto 0;
+}
+
+.placeholder-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  margin: 0 auto 16px;
+}
+
+.placeholder-features {
+  text-align: left;
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 0;
+}
+
+.placeholder-features li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13.5px;
+  color: #4b5563;
+  padding: 9px 0;
+  border-top: 1px solid #e2e5ea;
+}
+
+.placeholder-features li:first-child {
+  border-top: none;
+}
+
+.placeholder-features li::before {
+  content: "✓";
+  color: var(--placeholder-accent, #1a56db);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.placeholder-box h2 {
+  font-size: 19px;
+  color: #0b2a4a;
+  margin-bottom: 10px;
+}
+
+.placeholder-box p {
+  font-size: 14px;
+  color: #5b6472;
+  margin-bottom: 20px;
+}
+
+.back-link {
+  color: #1a56db;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
