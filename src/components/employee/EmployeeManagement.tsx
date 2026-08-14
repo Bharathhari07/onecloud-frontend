@@ -3,7 +3,6 @@ import type { Employee } from "../../types/employee";
 import { loadEmployees, saveEmployees } from "../../utils/employeeStorage";
 import EmployeeForm from "./EmployeeForm";
 import EmployeeTable from "./EmployeeTable";
-import "./employee-management.css";
 
 export default function EmployeeManagement() {
   const [employees, setEmployees] = useState<Employee[]>(loadEmployees);
@@ -46,8 +45,6 @@ export default function EmployeeManagement() {
 
     setEmployees((prev) => prev.filter((_, i) => i !== index));
 
-    // if the row currently being edited was the one removed, cancel edit mode
-    // rather than leaving the form pointed at a row that no longer exists
     if (editingIndex === index) {
       setEditingIndex(null);
     }
@@ -56,7 +53,7 @@ export default function EmployeeManagement() {
   const editingEmployee = editingIndex !== null ? employees[editingIndex] : null;
 
   return (
-    <div className="page-content">
+    <div>
       <div ref={formSectionRef}>
         <EmployeeForm
           employees={employees}

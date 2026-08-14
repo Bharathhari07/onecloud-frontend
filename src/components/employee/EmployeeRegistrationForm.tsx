@@ -1,9 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ChangeEvent } from "react";
 import type { RegistrationDepartment } from "../../types/employee";
+import Modal from "../common/Modal";
 
-// local type for this form's own state - a superset of the core Employee
-// type, since registration also needs a few fields (mobile, joining date,
-// password) that aren't really part of an employee's display data
 type RegistrationFormData = {
   empId: string;
   fullName: string;
@@ -28,8 +26,6 @@ const initialFormData: RegistrationFormData = {
   confirmPassword: "",
 };
 
-// same designation options as the original page's <optgroup> list,
-// grouped by department for the dropdown below
 const designationsByDepartment: Record<string, string[]> = {
   hr: ["HR Manager", "HR Executive", "Recruiter", "Talent Acquisition Lead", "HR Generalist"],
   finance: ["Accountant", "Finance Analyst", "Finance Manager", "Payroll Specialist", "Auditor"],
@@ -48,16 +44,25 @@ const departmentLabels: Record<string, string> = {
   operations: "Operations",
 };
 
+// exact-px field style, matched to employee-form.css's .field input/select
+const fieldStyle = {
+  padding: "11px 13px",
+  fontSize: "14.5px",
+  border: "1.5px solid #e2e5ea",
+  borderRadius: "7px",
+  background: "#fbfcfe",
+  color: "#1f2937",
+  fontFamily: "inherit",
+};
+const fieldFocusClasses =
+  "focus:outline-none focus:border-atlas-blue focus:bg-white focus:ring-4 focus:ring-atlas-blue/10 transition-colors";
+
 export default function EmployeeRegistrationForm() {
   const [formData, setFormData] = useState<RegistrationFormData>(initialFormData);
   const [passwordError, setPasswordError] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
 
-  // one handler for every text/select input - reads the field's name
-  // attribute so it knows which piece of state to update
-  function handleChange(
-    event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  ) {
+  function handleChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
     const { name, value } = event.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (name === "password" || name === "confirmPassword") {
@@ -73,8 +78,6 @@ export default function EmployeeRegistrationForm() {
       return;
     }
 
-    // no backend here - this just simulates a successful registration,
-    // the same way the original static page did
     setShowSuccess(true);
     setFormData(initialFormData);
   }
@@ -90,212 +93,242 @@ export default function EmployeeRegistrationForm() {
 
   return (
     <>
-      <div className="form-wrapper">
+      <div className="bg-white rounded-[14px] overflow-hidden border border-atlas-border" style={{ boxShadow: "0 20px 45px rgba(11, 42, 74, 0.12)" }}>
 
-        <div className="form-banner">
-          <div className="form-banner-icon">🧑‍💼</div>
+        <div
+          className="flex items-center gap-5 text-white"
+          style={{ padding: "32px 40px", background: "linear-gradient(120deg, #0b2a4a 0%, #1a56db 100%)" }}
+        >
+          <div
+            className="flex items-center justify-center flex-shrink-0"
+            style={{ width: "54px", height: "54px", borderRadius: "12px", background: "rgba(255,255,255,0.14)", fontSize: "24px" }}
+          >
+            🧑‍💼
+          </div>
           <div>
-            <h1>Employee Registration</h1>
-            <p>
+            <h1 style={{ fontSize: "23px", marginBottom: "4px" }}>Employee Registration</h1>
+            <p style={{ fontSize: "13.5px", color: "#cbd3f0" }}>
               Fill in the details below to register a new employee. Fields marked{" "}
-              <span className="req">*</span> are required.
+              <span style={{ color: "#ffd27a" }}>*</span> are required.
             </p>
           </div>
         </div>
 
-        <form className="reg-form" onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit}>
+          <div style={{ padding: "34px 40px 6px" }}>
 
-            <div className="form-body">
+            <fieldset className="border-none" style={{ marginBottom: "30px" }}>
+              <legend
+                className="flex items-center font-bold text-atlas-navy border-b border-atlas-border w-full"
+                style={{ fontSize: "15px", paddingBottom: "10px", marginBottom: "22px" }}
+              >
+                <span
+                  className="inline-block rounded-full"
+                  style={{ width: "9px", height: "9px", marginRight: "9px", background: "#0d9488", boxShadow: "0 0 0 4px rgba(13,148,136,0.15)" }}
+                />
+                Employee Details
+              </legend>
 
-              <fieldset>
-                <legend><span className="legend-dot dot-teal"></span>Employee Details</legend>
+              <div className="grid gap-x-7 gap-y-5" style={{ gridTemplateColumns: "1fr 1fr" }}>
 
-                <div className="form-grid">
-
-                  <div className="field">
-                    <label htmlFor="empId">Employee ID <span className="req">*</span></label>
-                    <input
-                      type="text"
-                      id="empId"
-                      name="empId"
-                      placeholder="e.g. EMP-2026-014"
-                      value={formData.empId}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-
-                  <div className="field">
-                    <label htmlFor="fullName">Full Name <span className="req">*</span></label>
-                    <input
-                      type="text"
-                      id="fullName"
-                      name="fullName"
-                      placeholder="Enter full name"
-                      value={formData.fullName}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-
-                  <div className="field">
-                    <label htmlFor="email">Email Address <span className="req">*</span></label>
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      placeholder="name@company.com"
-                      value={formData.email}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-
-                  <div className="field">
-                    <label htmlFor="mobile">Mobile Number <span className="req">*</span></label>
-                    <input
-                      type="tel"
-                      id="mobile"
-                      name="mobile"
-                      placeholder="+91 98765 43210"
-                      pattern="[0-9+ ]{10,15}"
-                      value={formData.mobile}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-
-                  <div className="field">
-                    <label htmlFor="department">Department <span className="req">*</span></label>
-                    <select
-                      id="department"
-                      name="department"
-                      value={formData.department}
-                      onChange={(event) => {
-                        // changing department clears whichever designation was
-                        // picked before, since the old one might not belong
-                        // to the newly selected department's list
-                        setFormData((prev) => ({
-                          ...prev,
-                          department: event.target.value as RegistrationDepartment,
-                          designation: "",
-                        }));
-                      }}
-                      required
-                    >
-                      <option value="" disabled>Select department</option>
-                      {Object.entries(departmentLabels).map(([value, label]) => (
-                        <option key={value} value={value}>{label}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="field">
-                    <label htmlFor="designation">Designation <span className="req">*</span></label>
-                    <select
-                      id="designation"
-                      name="designation"
-                      value={formData.designation}
-                      onChange={handleChange}
-                      disabled={!formData.department}
-                      required
-                    >
-                      <option value="" disabled>
-                        {formData.department ? "Select designation" : "Select department first"}
-                      </option>
-                      {availableDesignations.map((title) => (
-                        <option key={title} value={title}>{title}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="field">
-                    <label htmlFor="doj">Date of Joining <span className="req">*</span></label>
-                    <input
-                      type="date"
-                      id="doj"
-                      name="doj"
-                      value={formData.doj}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-
-                  <div className="field">
-                    {/* spacer to keep the grid balanced on desktop */}
-                  </div>
-
-                </div>
-              </fieldset>
-
-              <fieldset>
-                <legend><span className="legend-dot dot-amber"></span>Account Security</legend>
-
-                <div className="form-grid">
-
-                  <div className="field">
-                    <label htmlFor="password">Password <span className="req">*</span></label>
-                    <input
-                      type="password"
-                      id="password"
-                      name="password"
-                      placeholder="Minimum 8 characters"
-                      minLength={8}
-                      value={formData.password}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-
-                  <div className="field">
-                    <label htmlFor="confirmPassword">Confirm Password <span className="req">*</span></label>
-                    <input
-                      type="password"
-                      id="confirmPassword"
-                      name="confirmPassword"
-                      placeholder="Re-enter password"
-                      minLength={8}
-                      value={formData.confirmPassword}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
-
+                <div className="flex flex-col">
+                  <label htmlFor="empId" className="font-semibold text-gray-700" style={{ fontSize: "13.5px", marginBottom: "6px" }}>
+                    Employee ID <span className="text-atlas-danger">*</span>
+                  </label>
+                  <input
+                    type="text" id="empId" name="empId" placeholder="e.g. EMP-2026-014"
+                    value={formData.empId} onChange={handleChange} required
+                    className={fieldFocusClasses} style={fieldStyle}
+                  />
                 </div>
 
-                {passwordError && (
-                  <p className="field-error">Passwords do not match.</p>
-                )}
-              </fieldset>
+                <div className="flex flex-col">
+                  <label htmlFor="fullName" className="font-semibold text-gray-700" style={{ fontSize: "13.5px", marginBottom: "6px" }}>
+                    Full Name <span className="text-atlas-danger">*</span>
+                  </label>
+                  <input
+                    type="text" id="fullName" name="fullName" placeholder="Enter full name"
+                    value={formData.fullName} onChange={handleChange} required
+                    className={fieldFocusClasses} style={fieldStyle}
+                  />
+                </div>
 
-            </div>
+                <div className="flex flex-col">
+                  <label htmlFor="email" className="font-semibold text-gray-700" style={{ fontSize: "13.5px", marginBottom: "6px" }}>
+                    Email Address <span className="text-atlas-danger">*</span>
+                  </label>
+                  <input
+                    type="email" id="email" name="email" placeholder="name@company.com"
+                    value={formData.email} onChange={handleChange} required
+                    className={fieldFocusClasses} style={fieldStyle}
+                  />
+                </div>
 
-            <div className="form-actions">
-              <button type="button" className="btn btn-outline" onClick={handleReset}>
-                Reset
-              </button>
-              <button type="submit" className="btn btn-solid">
-                Register Employee
-              </button>
-            </div>
+                <div className="flex flex-col">
+                  <label htmlFor="mobile" className="font-semibold text-gray-700" style={{ fontSize: "13.5px", marginBottom: "6px" }}>
+                    Mobile Number <span className="text-atlas-danger">*</span>
+                  </label>
+                  <input
+                    type="tel" id="mobile" name="mobile" placeholder="+91 98765 43210" pattern="[0-9+ ]{10,15}"
+                    value={formData.mobile} onChange={handleChange} required
+                    className={fieldFocusClasses} style={fieldStyle}
+                  />
+                </div>
 
-          </form>
+                <div className="flex flex-col">
+                  <label htmlFor="department" className="font-semibold text-gray-700" style={{ fontSize: "13.5px", marginBottom: "6px" }}>
+                    Department <span className="text-atlas-danger">*</span>
+                  </label>
+                  <select
+                    id="department" name="department" value={formData.department}
+                    onChange={(event) => {
+                      setFormData((prev) => ({
+                        ...prev,
+                        department: event.target.value as RegistrationDepartment,
+                        designation: "",
+                      }));
+                    }}
+                    required className={`cursor-pointer ${fieldFocusClasses}`} style={fieldStyle}
+                  >
+                    <option value="" disabled>Select department</option>
+                    {Object.entries(departmentLabels).map(([value, label]) => (
+                      <option key={value} value={value}>{label}</option>
+                    ))}
+                  </select>
+                </div>
 
-        </div>
+                <div className="flex flex-col">
+                  <label htmlFor="designation" className="font-semibold text-gray-700" style={{ fontSize: "13.5px", marginBottom: "6px" }}>
+                    Designation <span className="text-atlas-danger">*</span>
+                  </label>
+                  <select
+                    id="designation" name="designation" value={formData.designation}
+                    onChange={handleChange} disabled={!formData.department} required
+                    className={`cursor-pointer ${fieldFocusClasses}`} style={fieldStyle}
+                  >
+                    <option value="" disabled>
+                      {formData.department ? "Select designation" : "Select department first"}
+                    </option>
+                    {availableDesignations.map((title) => (
+                      <option key={title} value={title}>{title}</option>
+                    ))}
+                  </select>
+                </div>
 
-      {/* success popup - now driven by real React state instead of the old
-          CSS-only :target trick, since we have JavaScript available now */}
+                <div className="flex flex-col">
+                  <label htmlFor="doj" className="font-semibold text-gray-700" style={{ fontSize: "13.5px", marginBottom: "6px" }}>
+                    Date of Joining <span className="text-atlas-danger">*</span>
+                  </label>
+                  <input
+                    type="date" id="doj" name="doj" value={formData.doj} onChange={handleChange} required
+                    className={fieldFocusClasses} style={fieldStyle}
+                  />
+                </div>
+
+                <div />
+
+              </div>
+            </fieldset>
+
+            <fieldset className="border-none" style={{ marginBottom: "30px" }}>
+              <legend
+                className="flex items-center font-bold text-atlas-navy border-b border-atlas-border w-full"
+                style={{ fontSize: "15px", paddingBottom: "10px", marginBottom: "22px" }}
+              >
+                <span
+                  className="inline-block rounded-full"
+                  style={{ width: "9px", height: "9px", marginRight: "9px", background: "#f59e0b", boxShadow: "0 0 0 4px rgba(245,158,11,0.15)" }}
+                />
+                Account Security
+              </legend>
+
+              <div className="grid gap-x-7 gap-y-5" style={{ gridTemplateColumns: "1fr 1fr" }}>
+                <div className="flex flex-col">
+                  <label htmlFor="password" className="font-semibold text-gray-700" style={{ fontSize: "13.5px", marginBottom: "6px" }}>
+                    Password <span className="text-atlas-danger">*</span>
+                  </label>
+                  <input
+                    type="password" id="password" name="password" placeholder="Minimum 8 characters" minLength={8}
+                    value={formData.password} onChange={handleChange} required
+                    className={fieldFocusClasses} style={fieldStyle}
+                  />
+                </div>
+
+                <div className="flex flex-col">
+                  <label htmlFor="confirmPassword" className="font-semibold text-gray-700" style={{ fontSize: "13.5px", marginBottom: "6px" }}>
+                    Confirm Password <span className="text-atlas-danger">*</span>
+                  </label>
+                  <input
+                    type="password" id="confirmPassword" name="confirmPassword" placeholder="Re-enter password" minLength={8}
+                    value={formData.confirmPassword} onChange={handleChange} required
+                    className={fieldFocusClasses} style={fieldStyle}
+                  />
+                </div>
+              </div>
+
+              {passwordError && (
+                <p className="text-atlas-danger font-semibold" style={{ fontSize: "13px", marginTop: "4px" }}>
+                  Passwords do not match.
+                </p>
+              )}
+            </fieldset>
+
+          </div>
+
+          <div
+            className="flex justify-end border-t border-atlas-border"
+            style={{ gap: "12px", padding: "24px 40px 34px", background: "#fafbfd" }}
+          >
+            <button
+              type="button" onClick={handleReset}
+              className="font-semibold cursor-pointer hover:bg-atlas-grey-bg transition-colors"
+              style={{ padding: "12px 28px", borderRadius: "7px", fontSize: "14.5px", border: "1.5px solid #e2e5ea", background: "transparent", color: "#4b5563", fontFamily: "inherit" }}
+            >
+              Reset
+            </button>
+            <button
+              type="submit"
+              className="font-semibold cursor-pointer text-white hover:-translate-y-0.5 transition-transform"
+              style={{
+                padding: "12px 28px", borderRadius: "7px", fontSize: "14.5px", border: "1.5px solid transparent",
+                background: "linear-gradient(120deg, #1a56db 0%, #1445b0 100%)", boxShadow: "0 8px 18px rgba(26,86,219,0.28)", fontFamily: "inherit",
+              }}
+            >
+              Register Employee
+            </button>
+          </div>
+
+        </form>
+      </div>
+
       {showSuccess && (
-        <div className="success-overlay">
-          <div className="success-box">
-            <div className="success-icon">&#10003;</div>
-            <h2>Registration Successful!</h2>
-            <p>The employee has been registered. (No data is actually saved — there's no backend on this page yet.)</p>
-            <button type="button" className="btn btn-solid" onClick={() => setShowSuccess(false)}>
+        <Modal onClose={() => setShowSuccess(false)} maxWidth="max-w-[380px]">
+          <div className="text-center">
+            <div
+              className="flex items-center justify-center mx-auto font-bold"
+              style={{ width: "56px", height: "56px", marginBottom: "16px", borderRadius: "50%", background: "#eafbf3", color: "#0f9d5c", fontSize: "26px" }}
+            >
+              ✓
+            </div>
+            <h2 className="text-atlas-navy" style={{ fontSize: "19px", marginBottom: "10px" }}>
+              Registration Successful!
+            </h2>
+            <p className="text-atlas-grey-text" style={{ fontSize: "13.5px", marginBottom: "22px" }}>
+              The employee has been registered. (No data is actually saved — there's no backend on this page yet.)
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowSuccess(false)}
+              className="w-full font-semibold cursor-pointer text-white"
+              style={{
+                padding: "12px 28px", borderRadius: "7px", fontSize: "14.5px",
+                background: "linear-gradient(120deg, #1a56db 0%, #1445b0 100%)", fontFamily: "inherit",
+              }}
+            >
               Close
             </button>
           </div>
-        </div>
+        </Modal>
       )}
     </>
   );

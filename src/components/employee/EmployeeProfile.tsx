@@ -1,7 +1,8 @@
 import type { Employee, EmployeeStatus } from "../../types/employee";
-import { deptColors } from "../../constants/departments";
+import { getDeptColor } from "../../constants/departments";
 import { getInitials } from "../../utils/formatUtils";
-import "./employee-profile.css";
+import Modal from "../common/Modal";
+import Badge from "../common/Badge";
 
 const statusColors: Record<EmployeeStatus, { color: string; bg: string }> = {
   Active: { color: "#10b981", bg: "#eafbf3" },
@@ -28,67 +29,53 @@ type EmployeeProfileProps = {
   onClose: () => void;
 };
 
+function DetailItem({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-col">
+      <span className="uppercase tracking-wide text-atlas-grey-text" style={{ fontSize: "12px", marginBottom: "4px" }}>
+        {label}
+      </span>
+      <span className="text-gray-800 font-medium break-words" style={{ fontSize: "14.5px" }}>
+        {value}
+      </span>
+    </div>
+  );
+}
+
 export default function EmployeeProfile({ employee, onClose }: EmployeeProfileProps) {
-  const dept = deptColors[employee.department];
+  const dept = getDeptColor(employee.department);
   const status = statusColors[employee.status];
 
   return (
-    <div className="profile-overlay" onClick={onClose}>
-      <div className="profile-panel" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="profile-close" onClick={onClose} aria-label="Close">
-          ✕
-        </button>
-
-        <div className="profile-header">
-          <div
-            className="profile-avatar"
-            style={{ background: dept.bg, color: dept.color }}
-          >
-            {getInitials(employee.name)}
-          </div>
-          <div>
-            <h2 className="profile-name">{employee.name}</h2>
-            <p className="profile-designation">{employee.designation}</p>
-            <span className="dept-tag" style={{ background: dept.bg, color: dept.color }}>
-              {employee.department}
-            </span>
-            <span className="status-badge" style={{ background: status.bg, color: status.color }}>
-              {employee.status}
-            </span>
-          </div>
+    <Modal onClose={onClose}>
+      <div className="flex items-center gap-4 pb-5 mb-6 border-b border-atlas-border">
+        <div
+          className="flex items-center justify-center rounded-full font-bold flex-shrink-0"
+          style={{ width: "68px", height: "68px", fontSize: "22px", background: dept.bg, color: dept.color }}
+        >
+          {getInitials(employee.name)}
         </div>
-
-        <div className="profile-details-grid">
-          <div className="profile-detail-item">
-            <span className="profile-detail-label">Employee ID</span>
-            <span className="profile-detail-value">{employee.id}</span>
-          </div>
-          <div className="profile-detail-item">
-            <span className="profile-detail-label">Department</span>
-            <span className="profile-detail-value">{employee.department}</span>
-          </div>
-          <div className="profile-detail-item">
-            <span className="profile-detail-label">Designation</span>
-            <span className="profile-detail-value">{employee.designation}</span>
-          </div>
-          <div className="profile-detail-item">
-            <span className="profile-detail-label">Email</span>
-            <span className="profile-detail-value">{employee.email}</span>
-          </div>
-          <div className="profile-detail-item">
-            <span className="profile-detail-label">Phone</span>
-            <span className="profile-detail-value">{employee.phone || "Not provided"}</span>
-          </div>
-          <div className="profile-detail-item">
-            <span className="profile-detail-label">Joining Date</span>
-            <span className="profile-detail-value">{formatJoiningDate(employee.joiningDate)}</span>
-          </div>
-          <div className="profile-detail-item">
-            <span className="profile-detail-label">Status</span>
-            <span className="profile-detail-value">{employee.status}</span>
-          </div>
+        <div>
+          <h2 className="text-atlas-navy" style={{ fontSize: "19px", marginBottom: "4px" }}>
+            {employee.name}
+          </h2>
+          <p className="text-atlas-grey-text" style={{ fontSize: "13.5px", marginBottom: "8px" }}>
+            {employee.designation || "Not set"}
+          </p>
+          <Badge color={dept.color} bg={dept.bg}>{employee.department || "Not set"}</Badge>
+          <Badge color={status.color} bg={status.bg}>{employee.status}</Badge>
         </div>
       </div>
-    </div>
+
+      <div className="grid grid-cols-2 gap-x-6 gap-y-4">
+        <DetailItem label="Employee ID" value={employee.id} />
+        <DetailItem label="Department" value={employee.department || "Not set"} />
+        <DetailItem label="Designation" value={employee.designation || "Not set"} />
+        <DetailItem label="Email" value={employee.email} />
+        <DetailItem label="Phone" value={employee.phone || "Not provided"} />
+        <DetailItem label="Joining Date" value={formatJoiningDate(employee.joiningDate)} />
+        <DetailItem label="Status" value={employee.status} />
+      </div>
+    </Modal>
   );
 }

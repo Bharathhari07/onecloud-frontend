@@ -1,5 +1,5 @@
 import type { Employee } from "../../types/employee";
-import { deptColors } from "../../constants/departments";
+import { getDeptColor } from "../../constants/departments";
 import { getInitials } from "../../utils/formatUtils";
 import EmployeeDetails from "./EmployeeDetails";
 
@@ -9,12 +9,12 @@ type EmployeeCardProps = {
 };
 
 export default function EmployeeCard({ employee, onSelect }: EmployeeCardProps) {
-  const dept = deptColors[employee.department];
+  const dept = getDeptColor(employee.department);
 
   return (
     <div
-      className="employee-card"
-      style={{ borderTop: `4px solid ${dept.color}`, cursor: "pointer" }}
+      className="bg-white border border-atlas-border rounded-[10px] text-center cursor-pointer transition-all hover:shadow-[0_10px_22px_rgba(11,42,74,0.1)] hover:-translate-y-0.5"
+      style={{ padding: "22px 18px", borderTop: `4px solid ${dept.color}` }}
       onClick={() => onSelect(employee)}
       role="button"
       tabIndex={0}
@@ -25,13 +25,15 @@ export default function EmployeeCard({ employee, onSelect }: EmployeeCardProps) 
       }}
     >
       <div
-        className="employee-photo"
-        style={{ background: dept.bg, color: dept.color }}
+        className="flex items-center justify-center rounded-full font-bold mx-auto"
+        style={{ width: "60px", height: "60px", fontSize: "18px", marginBottom: "12px", background: dept.bg, color: dept.color }}
       >
         {getInitials(employee.name)}
       </div>
 
-      <h3 className="employee-name">{employee.name}</h3>
+      <h3 className="text-atlas-navy" style={{ fontSize: "15px", marginBottom: "2px" }}>
+        {employee.name}
+      </h3>
 
       <EmployeeDetails employee={employee} />
     </div>

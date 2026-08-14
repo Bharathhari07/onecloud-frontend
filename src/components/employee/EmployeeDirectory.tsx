@@ -5,7 +5,7 @@ import { deptColors } from "../../constants/departments";
 import { loadEmployees } from "../../utils/employeeStorage";
 import EmployeeCard from "./EmployeeCard";
 import EmployeeFilters, { type SortValue } from "./EmployeeFilters";
-import "./employee-directory.css";
+import EmptyState from "../common/EmptyState";
 
 const allDepartments = Object.keys(deptColors) as Department[];
 
@@ -56,7 +56,19 @@ export default function EmployeeDirectory() {
   };
 
   return (
-    <div className="directory-page">
+    <div>
+      <style>{`
+        @media (max-width: 1100px) {
+          .directory-grid { grid-template-columns: repeat(3, 1fr) !important; }
+        }
+        @media (max-width: 820px) {
+          .directory-grid { grid-template-columns: repeat(2, 1fr) !important; }
+        }
+        @media (max-width: 480px) {
+          .directory-grid { grid-template-columns: 1fr !important; }
+        }
+      `}</style>
+
       <EmployeeFilters
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
@@ -81,9 +93,9 @@ export default function EmployeeDirectory() {
       </p>
 
       {filteredEmployees.length === 0 ? (
-        <p className="no-results">No employees found.</p>
+        <EmptyState message="No employees found." />
       ) : (
-        <div className="directory-grid">
+        <div className="directory-grid grid gap-[18px]" style={{ gridTemplateColumns: "repeat(4, 1fr)" }}>
           {filteredEmployees.map((employee) => (
             <EmployeeCard
               key={employee.id}

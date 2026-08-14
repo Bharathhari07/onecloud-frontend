@@ -1,4 +1,3 @@
-import "../components/landing-page/landing-page.css";
 import Navbar from "../components/landing-page/Navbar";
 import HeroSection from "../components/landing-page/HeroSection";
 import ModulesSection from "../components/landing-page/ModulesSection";

@@ -30,22 +30,36 @@ export default function Sidebar({ collapsed }: SidebarProps) {
   }
 
   return (
-    <aside className={`sidebar ${collapsed ? "sidebar-collapsed" : ""} flex flex-col`}>
-      <div className="sidebar-brand">
+    <aside
+      className="h-full flex flex-col bg-atlas-navy text-white transition-[width] duration-200 flex-shrink-0"
+      style={{ width: collapsed ? "72px" : "240px", padding: "20px 0" }}
+    >
+      <div
+        className="flex items-center gap-2.5 mb-2.5"
+        style={{ padding: "0 20px 20px", borderBottom: "1px solid rgba(255,255,255,0.12)" }}
+      >
         <img src="/images/logos/logo-light.svg" alt="Atlas HR logo" />
       </div>
 
-      <nav className="sidebar-nav flex-1">
+      <nav className="flex flex-col gap-0.5 flex-1">
         {navItems.map((item) => (
           <NavLink
             key={item.href}
             to={item.href}
             className={({ isActive }) =>
-              `sidebar-link ${isActive ? "sidebar-link-active" : ""}`
+              `flex items-center gap-3 text-[14px] font-medium whitespace-nowrap overflow-hidden transition-colors ${
+                isActive
+                  ? "bg-white/10 text-white"
+                  : "text-[#b7c6de] hover:bg-white/[0.06] hover:text-white"
+              }`
             }
+            style={({ isActive }) => ({
+              padding: "11px 20px",
+              borderLeft: isActive ? "3px solid #1a56db" : "3px solid transparent",
+            })}
           >
-            <span className="sidebar-icon">{item.icon}</span>
-            {!collapsed && <span className="sidebar-label">{item.label}</span>}
+            <span className="text-base flex-shrink-0 w-5 text-center">{item.icon}</span>
+            {!collapsed && <span>{item.label}</span>}
           </NavLink>
         ))}
       </nav>

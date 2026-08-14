@@ -10,6 +10,18 @@ export const deptColors: Record<Department, { color: string; bg: string }> = {
   Development: { color: "#0ea5e9", bg: "#eaf7ff" },
 };
 
+// neutral fallback for any employee record with a blank/invalid department
+// (e.g. one that slipped through before the CRUD form's validation was
+// tightened) - keeps a bad record from crashing the whole page instead of
+// just looking a bit grey
+const fallbackDeptColor = { color: "#9aa3af", bg: "#f1f3f6" };
+
+// safe accessor - use this instead of indexing deptColors directly anywhere
+// the department comes from stored/user data rather than a known-good source
+export function getDeptColor(department: string): { color: string; bg: string } {
+  return deptColors[department as Department] ?? fallbackDeptColor;
+}
+
 // designation options grouped by department - keeps the Employee
 // Management designation dropdown relevant to whichever department is
 // currently selected, instead of one long generic list

@@ -46,6 +46,18 @@ type EmployeeFormProps = {
   onSubmit: (employeeData: Employee) => void;
 };
 
+// shared exact-px classes for every input/select in this form, matched to
+// employee-management.css's .form-field input/select rule
+const fieldClasses =
+  "focus:outline-none focus:border-atlas-blue focus:ring-[3px] focus:ring-atlas-blue/10";
+const fieldStyle = (invalid: boolean) => ({
+  padding: "10px 12px",
+  fontSize: "14px",
+  border: `1.5px solid ${invalid ? "#d92d20" : "#e2e5ea"}`,
+  borderRadius: "6px",
+  fontFamily: "inherit",
+});
+
 export default function EmployeeForm({
   employees,
   editingIndex,
@@ -55,15 +67,12 @@ export default function EmployeeForm({
   const [fields, setFields] = useState<FormFields>(emptyFields);
   const [errors, setErrors] = useState<FormErrors>(noErrors);
 
-  // refs so a failed validation can move focus straight to the problem field
   const empIdRef = useRef<HTMLInputElement>(null);
   const empNameRef = useRef<HTMLInputElement>(null);
   const empDepartmentRef = useRef<HTMLSelectElement>(null);
   const empDesignationRef = useRef<HTMLSelectElement>(null);
   const empEmailRef = useRef<HTMLInputElement>(null);
 
-  // when the parent puts an employee into "edit" mode, load that employee's
-  // data into the fields; when it goes back to null, clear the form
   useEffect(() => {
     if (editingEmployee) {
       setFields({
@@ -79,13 +88,10 @@ export default function EmployeeForm({
     setErrors(noErrors);
   }, [editingEmployee, editingIndex]);
 
-  // checks whether this Employee ID is already used by someone else in the
-  // list - when editing an existing row, that row's own ID doesn't count
   function isDuplicateId(value: string): boolean {
     return employees.some((emp, index) => emp.id === value && index !== editingIndex);
   }
 
-  // same edit-mode exception as the ID check above
   function isDuplicateEmail(fullEmail: string): boolean {
     return employees.some(
       (emp, index) => emp.email.toLowerCase() === fullEmail.toLowerCase() && index !== editingIndex
@@ -97,8 +103,6 @@ export default function EmployeeForm({
     setErrors((prev) => ({ ...prev, empId: "" }));
   }
 
-  // strips out anything that isn't a letter or space as the person types,
-  // so numbers/symbols never even make it into the field
   function handleNameChange(event: ChangeEvent<HTMLInputElement>) {
     const cleaned = event.target.value.replace(/[^A-Za-z ]/g, "");
     setFields((prev) => ({ ...prev, empName: cleaned }));
@@ -106,8 +110,6 @@ export default function EmployeeForm({
   }
 
   function handleDepartmentChange(event: ChangeEvent<HTMLSelectElement>) {
-    // changing department clears whichever designation was picked before,
-    // since the old one might not belong to the newly selected department
     setFields((prev) => ({
       ...prev,
       empDepartment: event.target.value as Department,
@@ -121,8 +123,6 @@ export default function EmployeeForm({
     setErrors((prev) => ({ ...prev, empDesignation: "" }));
   }
 
-  // strips out "@" (and spaces) as the person types, so it's impossible to
-  // end up with something like "name@gmail@atlashr.com"
   function handleEmailChange(event: ChangeEvent<HTMLInputElement>) {
     const cleaned = event.target.value.replace(/[@\s]/g, "");
     setFields((prev) => ({ ...prev, empEmailUser: cleaned }));
@@ -136,44 +136,31 @@ export default function EmployeeForm({
     const nameValue = fields.empName.trim();
     const emailUserValue = fields.empEmailUser.trim();
 
-    // stop right here if the Employee ID isn't a plain whole number
     if (!isValidEmployeeId(idValue)) {
       setErrors((prev) => ({ ...prev, empId: "Employee ID must be a number." }));
       empIdRef.current?.focus();
       return;
     }
-
-    // stop if that ID belongs to a different employee already in the list
     if (isDuplicateId(idValue)) {
       setErrors((prev) => ({ ...prev, empId: "That Employee ID is already taken." }));
       empIdRef.current?.focus();
       return;
     }
-
-    // stop if the name contains anything other than letters and spaces
     if (!isValidName(nameValue)) {
       setErrors((prev) => ({ ...prev, empName: "Name can only contain letters and spaces." }));
       empNameRef.current?.focus();
       return;
     }
-
-    // stop if no department was chosen - this check didn't exist in the old
-    // project either (its <select required> was silently disabled by the
-    // form's novalidate attribute), added here as a real fix
     if (!fields.empDepartment) {
       setErrors((prev) => ({ ...prev, empDepartment: "Please select a department." }));
       empDepartmentRef.current?.focus();
       return;
     }
-
-    // stop if no designation was chosen - same gap, same fix
     if (!fields.empDesignation) {
       setErrors((prev) => ({ ...prev, empDesignation: "Please select a designation." }));
       empDesignationRef.current?.focus();
       return;
     }
-
-    // stop if the email username has an "@" or other invalid character in it
     if (!isValidEmailUser(emailUserValue)) {
       setErrors((prev) => ({
         ...prev,
@@ -185,7 +172,6 @@ export default function EmployeeForm({
 
     const fullEmail = emailUserValue + COMPANY_DOMAIN;
 
-    // stop if that email belongs to a different employee already in the list
     if (isDuplicateEmail(fullEmail)) {
       setErrors((prev) => ({ ...prev, empEmail: "That email is already in use." }));
       empEmailRef.current?.focus();
@@ -198,7 +184,6 @@ export default function EmployeeForm({
       department: fields.empDepartment as Department,
       designation: fields.empDesignation,
       email: fullEmail,
-      // new employees start Active; editing an employee keeps their current status
       status: editingEmployee?.status ?? "Active",
     };
 
@@ -212,14 +197,18 @@ export default function EmployeeForm({
     : [];
 
   return (
-    <section className="form-card">
-      <h2>Add Employee</h2>
+    <section className="bg-white border border-atlas-border rounded-[10px]" style={{ padding: "26px 28px" }}>
+      <h2 className="text-atlas-navy" style={{ fontSize: "16px", marginBottom: "18px" }}>
+        Add Employee
+      </h2>
 
       <form onSubmit={handleSubmit} noValidate>
-        <div className="form-grid">
+        <div className="grid gap-4 mb-5" style={{ gridTemplateColumns: "repeat(3, 1fr)" }}>
 
-          <div className="form-field">
-            <label htmlFor="empId">Employee ID</label>
+          <div className="flex flex-col">
+            <label htmlFor="empId" className="font-semibold text-gray-700" style={{ fontSize: "13px", marginBottom: "6px" }}>
+              Employee ID
+            </label>
             <input
               ref={empIdRef}
               type="text"
@@ -228,14 +217,17 @@ export default function EmployeeForm({
               placeholder="e.g. 101"
               value={fields.empId}
               onChange={handleIdChange}
-              className={errors.empId ? "invalid" : ""}
+              className={fieldClasses}
+              style={fieldStyle(!!errors.empId)}
               required
             />
-            {errors.empId && <span className="field-error">{errors.empId}</span>}
+            {errors.empId && <span className="text-atlas-danger" style={{ fontSize: "12px", marginTop: "5px" }}>{errors.empId}</span>}
           </div>
 
-          <div className="form-field">
-            <label htmlFor="empName">Employee Name</label>
+          <div className="flex flex-col">
+            <label htmlFor="empName" className="font-semibold text-gray-700" style={{ fontSize: "13px", marginBottom: "6px" }}>
+              Employee Name
+            </label>
             <input
               ref={empNameRef}
               type="text"
@@ -243,22 +235,28 @@ export default function EmployeeForm({
               placeholder="Full name"
               value={fields.empName}
               onChange={handleNameChange}
-              className={errors.empName ? "invalid" : ""}
+              className={fieldClasses}
+              style={fieldStyle(!!errors.empName)}
               required
             />
             {errors.empName && (
-              <span className="field-error">Name can only contain letters and spaces.</span>
+              <span className="text-atlas-danger" style={{ fontSize: "12px", marginTop: "5px" }}>
+                Name can only contain letters and spaces.
+              </span>
             )}
           </div>
 
-          <div className="form-field">
-            <label htmlFor="empDepartment">Department</label>
+          <div className="flex flex-col">
+            <label htmlFor="empDepartment" className="font-semibold text-gray-700" style={{ fontSize: "13px", marginBottom: "6px" }}>
+              Department
+            </label>
             <select
               ref={empDepartmentRef}
               id="empDepartment"
               value={fields.empDepartment}
               onChange={handleDepartmentChange}
-              className={errors.empDepartment ? "invalid" : ""}
+              className={fieldClasses}
+              style={fieldStyle(!!errors.empDepartment)}
               required
             >
               <option value="" disabled>Select department</option>
@@ -267,18 +265,21 @@ export default function EmployeeForm({
               <option value="Finance">Finance</option>
               <option value="Development">Development</option>
             </select>
-            {errors.empDepartment && <span className="field-error">{errors.empDepartment}</span>}
+            {errors.empDepartment && <span className="text-atlas-danger" style={{ fontSize: "12px", marginTop: "5px" }}>{errors.empDepartment}</span>}
           </div>
 
-          <div className="form-field">
-            <label htmlFor="empDesignation">Designation</label>
+          <div className="flex flex-col">
+            <label htmlFor="empDesignation" className="font-semibold text-gray-700" style={{ fontSize: "13px", marginBottom: "6px" }}>
+              Designation
+            </label>
             <select
               ref={empDesignationRef}
               id="empDesignation"
               value={fields.empDesignation}
               onChange={handleDesignationChange}
               disabled={!fields.empDepartment}
-              className={errors.empDesignation ? "invalid" : ""}
+              className={fieldClasses}
+              style={fieldStyle(!!errors.empDesignation)}
               required
             >
               <option value="" disabled>
@@ -288,12 +289,14 @@ export default function EmployeeForm({
                 <option key={title} value={title}>{title}</option>
               ))}
             </select>
-            {errors.empDesignation && <span className="field-error">{errors.empDesignation}</span>}
+            {errors.empDesignation && <span className="text-atlas-danger" style={{ fontSize: "12px", marginTop: "5px" }}>{errors.empDesignation}</span>}
           </div>
 
-          <div className="form-field form-field-wide">
-            <label htmlFor="empEmailUser">Email</label>
-            <div className="email-input-group">
+          <div className="flex flex-col" style={{ gridColumn: "1 / -1" }}>
+            <label htmlFor="empEmailUser" className="font-semibold text-gray-700" style={{ fontSize: "13px", marginBottom: "6px" }}>
+              Email
+            </label>
+            <div className="flex" style={{ maxWidth: "460px" }}>
               <input
                 ref={empEmailRef}
                 type="text"
@@ -301,17 +304,35 @@ export default function EmployeeForm({
                 placeholder="e.g. ananya.sharma"
                 value={fields.empEmailUser}
                 onChange={handleEmailChange}
-                className={errors.empEmail ? "invalid" : ""}
+                className={fieldClasses}
+                style={{ ...fieldStyle(!!errors.empEmail), borderTopRightRadius: 0, borderBottomRightRadius: 0, borderRight: "none", flex: 1 }}
                 required
               />
-              <span className="email-domain">@atlashr.com</span>
+              <span
+                className="flex items-center whitespace-nowrap text-atlas-grey-text"
+                style={{
+                  padding: "0 12px",
+                  fontSize: "13.5px",
+                  background: "#f4f6f9",
+                  border: "1.5px solid #e2e5ea",
+                  borderLeft: "none",
+                  borderTopRightRadius: "6px",
+                  borderBottomRightRadius: "6px",
+                }}
+              >
+                @atlashr.com
+              </span>
             </div>
-            {errors.empEmail && <span className="field-error">{errors.empEmail}</span>}
+            {errors.empEmail && <span className="text-atlas-danger" style={{ fontSize: "12px", marginTop: "5px" }}>{errors.empEmail}</span>}
           </div>
 
         </div>
 
-        <button type="submit" className="btn-primary">
+        <button
+          type="submit"
+          className="text-white font-semibold cursor-pointer hover:bg-atlas-blue-dark transition-colors"
+          style={{ padding: "11px 26px", fontSize: "14px", borderRadius: "7px", border: "none", background: "#1a56db" }}
+        >
           {editingIndex === null ? "Add Employee" : "Update Employee"}
         </button>
       </form>
